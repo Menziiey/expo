@@ -1,5 +1,13 @@
 # Changelog
 
+## 59.0.3
+
+### Patch Changes
+
+- Updated dependencies.
+  - expo-constants@59.0.2
+  - expo-linking@59.0.2
+
 ## 59.0.2
 
 ### Patch Changes
