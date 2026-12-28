@@ -1,5 +1,14 @@
 # Changelog
 
+## 58.1.6
+
+### Patch Changes
+
+- Updated dependencies. ([#55899](https://github.com/expo/expo/pull/55899))
+  - @expo/metro-config@58.0.30
+  - @expo/cli@58.1.28
+  - babel-preset-expo@58.0.33
+
 ## 58.1.5
 
 ### Patch Changes
