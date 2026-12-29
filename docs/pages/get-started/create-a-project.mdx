@@ -1,99 +1,103 @@
----
-title: Create a project
-description: Learn how to create a new Expo project.
-hideTOC: true
----
 
-import { RelatedSkills } from '~/ui/components/RelatedSkills';
-import { Terminal } from '~/ui/components/Snippet';
-import { Tabs, Tab } from '~/ui/components/Tabs';
+javascript
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, SafeAreaView } from 'react-native';
 
-Expo is a React Native framework that makes developing Android and iOS apps easier. Our framework provides file-based routing, a standard library of native modules, and much more. Expo is open source with an active community on [GitHub](https://github.com/expo/expo) and [Discord](https://chat.expo.dev).
+export default function App() {
+  const [tab, setTab] = useState('chats');
+  const [msg, setMsg] = useState('');
+  const [messages, setMessages] = useState([
+    { id: '1', name: 'Menzi', text: 'Sharp, o sharp?', me: false },
+    { id: '2', name: 'You', text: 'Yebo, I am building my own app!', me: true },
+  ]);
 
-We also make [Expo Services](https://expo.dev/services), a set of services that complement the Expo framework in each step of the development process.
+  const [posts] = useState([
+    { id: '1', user: 'Menzi', caption: 'Kopa Thuso - New song dropping soon', likes: 120 },
+    { id: '2', user: 'Jinger Fan', caption: 'Soulful piano all day', likes: 89 },
+  ]);
 
-> **info** **New to programming?** You can build your first Expo app by prompting an AI coding agent instead of writing code. Follow the [Build with AI tutorial](/tutorial/build-with-ai/introduction/). It covers setup from scratch.
+  const sendMsg = () => {
+    if (!msg.trim()) return;
+    setMessages([...messages, { id: Date.now().toString(), name: 'You', text: msg, me: true }]);
+    setMsg('');
+  };
 
-## System requirements
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.logo}>MY APP</Text>
 
-- [Node.js (LTS)](https://nodejs.org/en/).
-- macOS, Windows (Powershell and [WSL 2](https://expo.fyi/wsl)), and Linux are supported.
+      <View style={styles.tabs}>
+        <TouchableOpacity onPress={() => setTab('chats')} style={[styles.tab, tab === 'chats' && styles.activeTab]}>
+          <Text style={styles.tabText}>Chats</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setTab('feed')} style={[styles.tab, tab === 'feed' && styles.activeTab]}>
+          <Text style={styles.tabText}>Feed</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setTab('profile')} style={[styles.tab, tab === 'profile' && styles.activeTab]}>
+          <Text style={styles.tabText}>Profile</Text>
+        </TouchableOpacity>
+      </View>
 
-## Start with a default project
+      {tab === 'chats' && (
+        <View style={{ flex: 1 }}>
+          <FlatList
+            data={messages}
+            keyExtractor={item => item.id}
+            renderItem={({ item }) => (
+              <View style={[styles.bubble, item.me ? styles.myBubble : styles.otherBubble]}>
+                <Text style={{ fontWeight: 'bold', fontSize: 12 }}>{item.name}</Text>
+                <Text>{item.text}</Text>
+              </View>
+            )}
+          />
+          <View style={styles.inputRow}>
+            <TextInput value={msg} onChangeText={setMsg} placeholder="Type a message..." style={styles.input} />
+            <TouchableOpacity onPress={sendMsg} style={styles.sendBtn}>
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Send</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
-We recommend starting with the default project created by [`create-expo-app`](/more/create-expo/). The default project includes example code to help you get started.
+      {tab === 'feed' && (
+        <FlatList
+          data={posts}
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.post}>
+              <Text style={{ fontWeight: 'bold', fontSize: 16 }}>{item.user}</Text>
+              <Text style={{ marginVertical: 8 }}>{item.caption}</Text>
+              <Text>❤️ {item.likes} likes</Text>
+            </View>
+          )}
+        />
+      )}
 
-To create a new project, run the following command:
+      {tab === 'profile' && (
+        <View style={{ alignItems: 'center', marginTop: 30 }}>
+          <View style={styles.avatar}><Text style={{ fontSize: 40 }}>😎</Text></View>
+          <Text style={{ fontSize: 22, fontWeight: 'bold', marginTop: 10 }}>Menzi</Text>
+          <Text>Rustenburg | Artist | Dancer</Text>
+          <Text style={{ marginTop: 10 }}>Bio: Kopa Thuso out soon...</Text>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}
 
-<Terminal
-  cmd={{
-    npm: ['$ npx create-expo-app@latest'],
-    yarn: ['$ yarn create expo-app'],
-    pnpm: ['$ pnpm create expo-app'],
-    bun: ['$ bun create expo'],
-  }}
-/>
-
-> You can choose a different template by adding the [`--template` option](/more/create-expo/#--template).
-
-## Start from an example
-
-Instead of the default project, you can start from one of the [Expo examples](https://github.com/expo/examples). These are small apps that each demonstrate a specific feature or integration, such as Expo Router, Expo Widgets, or a camera screen.
-
-To browse the full list and pick one interactively, run `create-expo-app` with the [`--example`](/more/create-expo/#--example) option and no name:
-
-<Terminal
-  cmd={{
-    npm: ['$ npx create-expo-app@latest --example'],
-    yarn: ['$ yarn create expo-app --example'],
-    pnpm: ['$ pnpm create expo-app --example'],
-    bun: ['$ bun create expo --example'],
-  }}
-/>
-
-To create a known example directly, pass its name:
-
-<Terminal
-  cmd={{
-    npm: ['$ npx create-expo-app@latest --example with-widgets'],
-    yarn: ['$ yarn create expo-app --example with-widgets'],
-    pnpm: ['$ pnpm create expo-app --example with-widgets'],
-    bun: ['$ bun create expo --example with-widgets'],
-  }}
-/>
-
-> **info** The rest of the guides in this **"Get started"** section follows the default project. An example app may be organized differently but the concepts are the same.
-
-## Set up an AI agent
-
-A new project includes **AGENTS.md** with project context for AI agents. When Claude Code is installed, it also includes **.claude/settings.json** to enable the Expo plugin. Claude Code and Codex have an official Expo plugin. Using one command, you can install [Expo Skills](/skills/) and register the [Expo Model Context Protocol (MCP) Server](/mcp/):
-
-<Tabs>
-
-<Tab label="Claude Code">
-
-<Terminal cmd={['$ claude plugin install expo@claude-plugins-official']} />
-
-Then run `/mcp` inside your Claude Code session to sign in to your Expo account.
-
-</Tab>
-
-<Tab label="Codex">
-
-<Terminal cmd={['$ codex plugin add expo2@openai-curated-remote']} />
-
-Then sign in to your Expo account. Type `/apps` in a Codex session, search for **Expo2**, and select **Install on ChatGPT**. In the browser window that opens, connect the app and sign in to your Expo account. Then return to Codex and confirm that the install is complete.
-
-</Tab>
-
-</Tabs>
-
-The plugin also installs the skill that teaches an agent where files live in a new Expo project:
-
-<RelatedSkills names={['expo-project-structure']} />
-
-For Cursor and other agents, install [Expo Skills](/skills/) and the [Expo MCP Server](/mcp/) separately. The [AI agents and Expo](/agents/) overview covers setup for each agent.
-
-## Next step
-
-You have a project. Now it's time to set up your development environment so that you can start developing.
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#fff', padding: 15, paddingTop: 40 },
+  logo: { fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 15 },
+  tabs: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
+  tab: { flex: 1, padding: 10, backgroundColor: '#eee', alignItems: 'center', marginHorizontal: 3, borderRadius: 10 },
+  activeTab: { backgroundColor: '#25D366' },
+  tabText: { fontWeight: 'bold' },
+  bubble: { padding: 10, borderRadius: 12, marginVertical: 5, maxWidth: '80%' },
+  myBubble: { backgroundColor: '#DCF8C6', alignSelf: 'flex-end' },
+  otherBubble: { backgroundColor: '#eee', alignSelf: 'flex-start' },
+  inputRow: { flexDirection: 'row', marginTop: 10 },
+  input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 20, paddingHorizontal: 12 },
+  sendBtn: { backgroundColor: '#25D366', padding: 12, borderRadius: 20, marginLeft: 8 },
+  post: { backgroundColor: '#f9f9f9', padding: 15, borderRadius: 12, marginBottom: 12 },
+  avatar: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#eee', alignItems: 'center', justifyContent: 'center' },
+});
